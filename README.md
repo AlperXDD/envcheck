@@ -1,5 +1,11 @@
 # envcheck
 
+[![CI](https://github.com/AlperXDD/envcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/AlperXDD/envcheck/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-0-success)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
 Catch broken `.env` files before your app does. `envcheck` compares a `.env` against the committed
 `.env.example` and reports missing, empty, extra, duplicated and mistyped keys. Zero dependencies.
 
@@ -52,11 +58,37 @@ envcheck -q && ./start.sh        # just the exit code
 
 Exit codes: `0` ok, `1` problems found, `2` a file could not be read or parsed.
 
-### As a pre-commit / CI step
+### Output formats
+
+`--format text` (default), `--format json` for scripts, and `--format github`, which prints
+[workflow annotations](https://docs.github.com/actions/reference/workflow-commands-for-github-actions)
+so each problem is shown on the right line of the env file in the pull request.
+
+## GitHub Action
 
 ```yaml
-- name: Validate env template
-  run: envcheck .env.ci --strict
+# .github/workflows/env.yml
+name: Env
+on: [push, pull_request]
+jobs:
+  envcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AlperXDD/envcheck@v0.2.0
+        with:
+          env: .env.ci
+          example: .env.example
+          strict: true
+```
+
+## pre-commit
+
+```yaml
+- repo: https://github.com/AlperXDD/envcheck
+  rev: v0.2.0
+  hooks:
+    - id: envcheck
 ```
 
 ## Parser notes
