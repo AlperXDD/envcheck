@@ -69,7 +69,9 @@ def test_unknown_hint_is_an_error():
 def test_cli_exit_codes(tmp_path):
     (tmp_path / ".env.example").write_text(EXAMPLE, encoding="utf-8")
     env = tmp_path / ".env"
-    env.write_text("DATABASE_URL=postgres://u@h/db\nPORT=80\nLOG_LEVEL=info\nSECRET_KEY=x\nEXTRA=1\n", encoding="utf-8")
+    env.write_text(
+        "DATABASE_URL=postgres://u@h/db\nPORT=80\nLOG_LEVEL=info\nSECRET_KEY=x\nEXTRA=1\n", encoding="utf-8"
+    )
     args = [str(env), "-e", str(tmp_path / ".env.example")]
 
     out = io.StringIO()

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Callable
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 _HINT_RE = re.compile(r"\btype:\s*([a-z]+)(?:\(([^)]*)\))?", re.IGNORECASE)

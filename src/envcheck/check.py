@@ -47,7 +47,9 @@ def check(env: list[Entry], example: list[Entry]) -> Report:
     for entry in env:
         if entry.key in seen:
             report.problems.append(
-                Problem("duplicate", entry.key, f"first defined on line {seen[entry.key].lineno}", entry.lineno)
+                Problem(
+                    "duplicate", entry.key, f"first defined on line {seen[entry.key].lineno}", entry.lineno
+                )
             )
         seen[entry.key] = entry
 
