@@ -1,0 +1,7 @@
+- id: envcheck
+  name: envcheck
+  description: Check .env.example-style templates and env files for missing or mistyped keys.
+  entry: envcheck
+  language: python
+  pass_filenames: false
+  files: ^\.env
