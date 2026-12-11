@@ -43,6 +43,7 @@ SECRET_KEY=
 | `url` | needs a scheme and a host |
 | `email` | `name@domain.tld` |
 | `enum(a\|b)` | one of the listed values |
+| `regex(^sk_(test\|live)_)` | values the pattern matches (searched, so anchor with `^`/`$`) |
 | `str` | anything (default) |
 
 Keys marked `optional` may be missing or empty.
@@ -57,6 +58,37 @@ envcheck -q && ./start.sh        # just the exit code
 ```
 
 Exit codes: `0` ok, `1` problems found, `2` a file could not be read or parsed.
+
+## New clone? `--fix`
+
+`--fix` appends every missing key to `.env` with the example's default and comment (creating the
+file if needed), then checks. Values you already set are never touched:
+
+```text
+$ envcheck --fix
+envcheck: added 3 missing key(s) to .env
+empty     STRIPE_KEY (line 6)
+FAILED: 1 error(s), 0 warning(s)
+$ cat .env
+PORT=9000
+
+# type: url
+DATABASE_URL=postgres://localhost/app
+# type: regex(^sk_(test|live)_)
+STRIPE_KEY=
+GREETING="hello world"
+```
+
+## No `.env` file? `--os-env`
+
+In containers and CI the configuration lives in real environment variables. `--os-env` checks
+those against the example instead of a file (other variables such as `PATH` are ignored):
+
+```text
+$ docker run --env-file prod.env myapp envcheck --os-env
+invalid   STRIPE_KEY: does not match /^sk_(test|live)_/
+FAILED: 1 error(s), 0 warning(s)
+```
 
 ### Output formats
 
