@@ -41,7 +41,7 @@ class Report:
         return not self.errors and not (strict and self.warnings)
 
 
-def check(env: list[Entry], example: list[Entry]) -> Report:
+def check(env: list[Entry], example: list[Entry], *, report_extra: bool = True) -> Report:
     report = Report()
     seen: dict[str, Entry] = {}
     for entry in env:
@@ -72,6 +72,30 @@ def check(env: list[Entry], example: list[Entry]) -> Report:
                 report.problems.append(Problem("invalid", key, message, actual.lineno))
 
     for key, entry in seen.items():
-        if key not in expected:
+        if report_extra and key not in expected:
             report.problems.append(Problem("extra", key, "not in example file", entry.lineno))
     return report
+
+
+def missing_block(env: list[Entry], example: list[Entry]) -> str:
+    """Lines to append to an env file so every key of the example exists.
+
+    Each missing key gets the example's default value and its comment, so the result is a
+    starting point to fill in, never an overwrite of values already set.
+    """
+    present = {e.key for e in env}
+    lines: list[str] = []
+    for spec in example:
+        if spec.key in present:
+            continue
+        if spec.comment:
+            lines.append(f"# {spec.comment}")
+        lines.append(f"{spec.key}={_quote(spec.value)}")
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def _quote(value: str) -> str:
+    if value == "" or all(c.isalnum() or c in "_-./:@,+=" for c in value):
+        return value
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    return f'"{escaped}"'
