@@ -1,12 +1,12 @@
 import pytest
 
-# Test values are assembled from pieces so the file never holds a literal credential
-# (and secret scanners don't flag the test suite).
-STRIPE_BODY = "4eC39Hq" + "LyjWDarjtT1zdp7dc"
-
 from envcheck.check import check, find_secrets
 from envcheck.cli import main
 from envcheck.dotenv import parse
+
+# Test values are assembled from pieces so the file never holds a literal credential
+# (and secret scanners don't flag the test suite).
+STRIPE_BODY = "4eC39Hq" + "LyjWDarjtT1zdp7dc"
 
 
 @pytest.mark.parametrize(
