@@ -6,7 +6,8 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-_HINT_RE = re.compile(r"\btype:\s*([a-z]+)(?:\(([^)]*)\))?", re.IGNORECASE)
+# greedy argument so regex hints may contain parentheses: `type: regex(^(sk|pk)_live_)`
+_HINT_RE = re.compile(r"\btype:\s*([a-z]+)(?:\((.*)\))?", re.IGNORECASE)
 _TRUE_FALSE = {"true", "false", "1", "0", "yes", "no", "on", "off"}
 
 
@@ -46,6 +47,16 @@ def _str(_value: str, _arg: str | None) -> str | None:
     return None
 
 
+def _regex(value: str, arg: str | None) -> str | None:
+    if not arg:
+        raise ValueError("regex hint needs a pattern, e.g. type: regex(^sk_)")
+    try:
+        pattern = re.compile(arg)
+    except re.error as exc:
+        raise ValueError(f"bad pattern in regex hint {arg!r}: {exc}") from None
+    return None if pattern.search(value) else f"does not match /{arg}/"
+
+
 VALIDATORS: dict[str, Callable[[str, str | None], str | None]] = {
     "int": _int,
     "port": _port,
@@ -54,6 +65,7 @@ VALIDATORS: dict[str, Callable[[str, str | None], str | None]] = {
     "email": _email,
     "enum": _enum,
     "str": _str,
+    "regex": _regex,
 }
 
 
