@@ -68,10 +68,35 @@ def _parse_value(rest: str, lineno: int) -> tuple[str, str | None]:
     return rest, None
 
 
+def _unterminated(rest: str) -> str | None:
+    """The quote char if `rest` opens a quoted value that doesn't close on this line."""
+    rest = rest.strip()
+    if not rest or rest[0] not in "'\"":
+        return None
+    quote, i = rest[0], 1
+    while i < len(rest):
+        if rest[i] == "\\" and quote == '"':
+            i += 2
+            continue
+        if rest[i] == quote:
+            return None
+        i += 1
+    return quote
+
+
 def parse(text: str) -> list[Entry]:
+    r"""Parse .env text. Quoted values may span lines (PEM keys, certificates).
+
+    >>> parse('KEY="-----BEGIN-----\nabc\n-----END-----"')[0].value
+    '-----BEGIN-----\nabc\n-----END-----'
+    """
     entries: list[Entry] = []
     pending_comment: str | None = None
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    lines = text.removeprefix("\ufeff").splitlines()
+    index = 0
+    while index < len(lines):
+        lineno, line = index + 1, lines[index]
+        index += 1
         stripped = line.strip()
         if not stripped:
             pending_comment = None
@@ -87,6 +112,12 @@ def parse(text: str) -> list[Entry]:
             raise ParseError(lineno, f"expected KEY=VALUE, got {stripped!r}")
         if not _KEY_RE.match(key):
             raise ParseError(lineno, f"invalid key {key!r}")
+        quote = _unterminated(rest)
+        while quote is not None and index < len(lines):
+            # keep the line break inside the value and read on until the quote closes
+            rest += "\n" + lines[index]
+            index += 1
+            quote = _unterminated(rest)
         value, inline = _parse_value(rest, lineno)
         entries.append(Entry(key, value, lineno, inline or pending_comment))
         pending_comment = None
@@ -94,5 +125,5 @@ def parse(text: str) -> list[Entry]:
 
 
 def load(path: str) -> list[Entry]:
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         return parse(fh.read())
