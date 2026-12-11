@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-12
+
+### Added
+- `secret` errors for values in the example file that look like real credentials: AWS access
+  keys, GitHub/Slack/Google/OpenAI/Anthropic tokens, Stripe live keys and private keys. The value
+  is never printed; placeholders (`AKIAXXXXXXXXXXXXXXXX`) pass, and `allow-secret` in a key's
+  comment silences it. Also `envcheck.check.find_secrets()`.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "envcheck"
-version = "0.4.0"
+version = "0.5.0"
 description = "Keep .env files in sync with .env.example: missing, empty, extra and mistyped keys."
 readme = "README.md"
 license = { text = "MIT" }

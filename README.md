@@ -59,6 +59,23 @@ FAILED: 2 error(s), 0 warning(s)
 (`WORKERS=200` against `# type: int(1..64)`, and `PORT=8_000`, which Python's `int()` would
 accept but your web server won't.)
 
+## Real secrets in the example file
+
+`.env.example` is committed, so a real key pasted into it is a leak. envcheck flags values that
+look like real credentials (AWS access keys, GitHub, Slack, Google, OpenAI and Anthropic tokens,
+Stripe live keys, private keys) as errors, without printing the value. Obvious placeholders such
+as `AKIAXXXXXXXXXXXXXXXX` pass:
+
+```text
+$ envcheck
+secret    AWS_ACCESS_KEY_ID (line 3): looks like a real AWS access key; use a placeholder in the example file
+secret    STRIPE_KEY (line 4): looks like a real Stripe live key; use a placeholder in the example file
+FAILED: 2 error(s), 0 warning(s)
+```
+
+A public demo key can stay with `allow-secret` in its comment. The `.env` file itself is never
+checked for secrets: that is where they belong.
+
 ## Usage
 
 ```bash
@@ -118,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: AlperXDD/envcheck@v0.4.0
+      - uses: AlperXDD/envcheck@v0.5.0
         with:
           env: .env.ci
           example: .env.example
@@ -129,7 +146,7 @@ jobs:
 
 ```yaml
 - repo: https://github.com/AlperXDD/envcheck
-  rev: v0.4.0
+  rev: v0.5.0
   hooks:
     - id: envcheck
 ```
