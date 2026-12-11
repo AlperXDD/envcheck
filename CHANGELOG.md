@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-12
+
+### Added
+- Range hints: `type: int(1..64)`, `int(0..)`, `float(..1.5)`.
+- `type: float` (decimals and exponents; `nan`/`inf` are rejected).
+- Quoted values may span lines, so PEM keys and certificates parse.
+
+### Fixed
+- A UTF-8 byte order mark (Notepad and some other Windows editors write one) made the first
+  key invalid (`invalid key '\ufeffPORT'`).
+- `int` and `port` accepted what Python's `int()` accepts, such as `8_080` or non-ASCII
+  digits; they now need plain ASCII digits.
+- The README pinned the GitHub Action and pre-commit hook to v0.2.0.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

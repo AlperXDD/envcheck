@@ -37,7 +37,8 @@ SECRET_KEY=
 
 | Hint | Accepts |
 | --- | --- |
-| `int` | any integer |
+| `int`, `int(1..64)`, `int(0..)` | plain ASCII digits (not `8_080`), optionally within a range |
+| `float`, `float(0..1)` | a decimal or `1e-3` style number (not `nan`/`inf`), optionally within a range |
 | `port` | 1–65535 |
 | `bool` | true/false, 1/0, yes/no, on/off |
 | `url` | needs a scheme and a host |
@@ -47,6 +48,16 @@ SECRET_KEY=
 | `str` | anything (default) |
 
 Keys marked `optional` may be missing or empty.
+
+```text
+$ envcheck
+invalid   WORKERS (line 1): expected an integer in 1..64
+invalid   PORT (line 2): expected a port number (1-65535)
+FAILED: 2 error(s), 0 warning(s)
+```
+
+(`WORKERS=200` against `# type: int(1..64)`, and `PORT=8_000`, which Python's `int()` would
+accept but your web server won't.)
 
 ## Usage
 
@@ -107,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: AlperXDD/envcheck@v0.2.0
+      - uses: AlperXDD/envcheck@v0.4.0
         with:
           env: .env.ci
           example: .env.example
@@ -118,7 +129,7 @@ jobs:
 
 ```yaml
 - repo: https://github.com/AlperXDD/envcheck
-  rev: v0.2.0
+  rev: v0.4.0
   hooks:
     - id: envcheck
 ```
@@ -127,6 +138,8 @@ jobs:
 
 - `KEY=value`, `export KEY=value`, single and double quotes
 - Double-quoted values support `\n`, `\t`, `\"`, `\\`
+- Quoted values may span several lines, so PEM keys and certificates can be pasted as-is
+- A UTF-8 byte order mark (added by some Windows editors) is ignored
 - `#` starts an inline comment only after whitespace, so `URL=http://x/#anchor` keeps its fragment
 - Parse errors include the line number
 
